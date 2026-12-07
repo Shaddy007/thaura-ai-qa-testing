@@ -145,7 +145,7 @@ version 4.4.0 to version 3.4.0.
 This introduces potential compatibility risks to the existing
 workbook generation utilities.
 
-The forced remediation was therefore not executed.
+Forced remediation was not the selected risk treatment. A subsequent committed snapshot nevertheless contained ExcelJS 3.4.0; the cause of that change was not established. ExcelJS 4.4.0 was restored and pinned on 07 December 2026. The subsequent npm audit still reported seven moderate findings, and Playwright discovery listed 65 test instances. No new live tests or workbook generation were performed during this restoration.
 
 Untested dependency overrides were also avoided to prevent
 unexpected compatibility issues.

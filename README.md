@@ -6,10 +6,12 @@ An independent QA project covering manual assessment, API testing, Playwright au
 
 | Metric | Count |
 | --- | --- |
+| Requirements | 68 |
 | Test modules | 17 |
 | Documented test checks | 48 |
 | Passed | 42 |
 | Failed | 6 |
+| Recorded check pass rate | 87.5% |
 | Logged defect records | 7 |
 | Observations | 1 |
 
@@ -35,6 +37,7 @@ The 48 checks are organized from the assessment records, not independently numbe
 | Performance | [JMeter Plan](performance/jmeter/Thaura-Load-Test.jmx) · [Metrics](performance/jmeter/Performance-Metrics.xlsx) · [Report](docs/07-reports/Performance-Test-Report.md) |
 | Web quality | [Lighthouse](docs/07-reports/Lighthouse-Test-Report.md) · [SEO](docs/07-reports/SEO-Test-Report.md) · [Security](docs/07-reports/Security-Baseline-Report.md) |
 | Traceability | [Requirement Traceability Matrix](docs/06-traceability/Requirement-Traceability-Matrix.xlsx) |
+| Tooling security | [Dependency Security Review](docs/07-reports/Dependency-Security-Review.md) |
 | Final reporting | [Summary](docs/07-reports/Test-Summary-Report.md) · [Closure](docs/07-reports/Test-Closure-Report.md) |
 
 ## Automation framework
@@ -56,16 +59,18 @@ Discovery does not send live requests. Live execution is intentionally guarded. 
 
 ## Key findings
 
-| Finding | Category | Related check | Recorded status |
+| ID | Finding | Severity | Check |
 | --- | --- | --- | --- |
-| D-001 | Functional | TC-010 | Open |
-| D-002 | Functional / Usability | TC-005 | Open |
-| D-003 | Functional | TC-019 | Open |
-| INFO-001 | Observation | — | Observation |
-| D-004 | Routing / Usability | TC-048 | Open |
-| D-005 | Security Hardening | TC-045 | Open |
-| D-006 | Performance | TC-040 | Open |
-| D-007 | Optimization Recommendation | — | Open |
+| D-001 | Quota reset countdown differs from documented window | Medium | TC-010 |
+| D-002 | Invalid email error appears on the subsequent Name screen | Medium | TC-005 |
+| D-003 | Incomplete cross-chat memory retrieval | Medium | TC-019 |
+| D-004 | Direct `/api` navigation returns raw HTTP 401 instead of redirecting | Low | TC-048 |
+| D-005 | Web server version token exposed in response headers | Low | TC-045 |
+| D-006 | Mobile Lighthouse performance score of 45/100 versus desktop 64/100 | Medium | TC-040 |
+| D-007 | Social share image optimization recommendation | Trivial | — |
+| INFO-001 | Logout localized to the current browser session | Info | — |
+
+Six checks failed; the seventh defect record is an optimization recommendation. The observation is separate. Recorded defect statuses are open; current reproduction and resolution have not been verified. See the [defect register](docs/05-defect-management/Defect-Register.xlsx) and [screenshots](evidence/defects/).
 
 ## Performance highlights
 
@@ -73,10 +78,10 @@ JMeter: 20 threads, 600 reported samples, 0.00% reported errors and 278 ms avera
 
 ## Evidence boundaries
 
-The original results describe the recorded test conditions, not current product behavior or a release approval. The quota evidence establishes a displayed countdown mismatch, not elapsed reset duration. Incomplete memory recall is not proof of data loss. A raw 401 and server version disclosure are assessment findings, not proof of exploitable defects. D-007 is an optimization recommendation; INFO-001 is an observation. The JMeter report records 600 samples while the saved plan configures 300 sampler invocations; the raw JTL is unavailable. Raw Lighthouse exports are unavailable. RTM links are proposed mappings and require review against the exact requirement wording.
+The original results describe the recorded test conditions, not current product behavior or a release approval. The quota evidence establishes a displayed countdown mismatch, not elapsed reset duration. Incomplete memory recall is not proof of data loss. A raw 401 and server version disclosure are assessment findings, not proof of exploitable defects. D-007 is an optimization recommendation; INFO-001 is an observation. The JMeter report records 600 samples while the saved plan configures 300 sampler invocations; the raw JTL is unavailable. Raw Lighthouse exports are unavailable. RTM links were reviewed and targeted corrections applied; linkage does not establish complete requirement verification.
 
 ## Tools
 
 Playwright · JavaScript · Postman · Apache JMeter · Lighthouse · ExcelJS · Markdown
 
-Repository review and credential/evidence checks are required before publication. This project is an independent assessment, not an official Thaura AI release certification.
+The repository was pushed to GitHub and its committed snapshot reviewed. ExcelJS 4.4.0 is pinned for workbook tooling; seven moderate dependency findings remain unresolved (see the linked review). Public sharing requires confirmation of original credential revocation, evidence confidentiality and permission to share the assessment materials. This project is an independent assessment, not an official Thaura AI release certification.

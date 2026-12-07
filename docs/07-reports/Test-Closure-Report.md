@@ -21,32 +21,31 @@ The 48 checks are organized from the assessment records, not independently numbe
 
 | Deliverable | Status |
 | --- | --- |
-| Planning and requirements | Files present; full content audit pending |
-| Test suite and data matrix | Files present; recorded check baseline retained |
-| Defect register | File present; current reproduction and resolution not established |
-| API testing assets | Files present; individual API execution evidence limited |
-| Automation framework | Discovery verified; live execution not performed |
-| Performance and web quality reports | Files present; source metrics retained |
-| Requirement traceability | Workbook present; mapping review pending |
-| Repository quality audit | Pending |
-| Publication | Pending approval |
+| Planning and requirements | Present; 68 requirements recorded |
+| Test suite and data matrix | 48 recorded checks; Excel/JSON consistency verified |
+| Defect register | Finding IDs checked; current reproduction and resolution not established |
+| API testing assets | Present; individual API execution evidence limited |
+| Automation framework | 65 instances discovered; refactored suite not live executed |
+| Performance and web quality reports | Source metrics retained; raw evidence limitations remain |
+| Requirement traceability | Structural review and targeted mapping corrections completed |
+| Repository quality audit | Inventory, links, recorded data and discovery checked; residual security risks remain |
+| Publication | Initial GitHub push confirmed; public-sharing clearance not established |
 
 ## Remaining actions
 
-- Review all RTM links against requirement wording and actual evidence.
-- Review the seven logged defect records and observation before any authorized retest.
-- Verify credential removal, redact sensitive screenshots, and review ignored files.
-- Review the reported seven moderate npm audit findings in the ExcelJS dependency chain without forcing a breaking downgrade.
-- Verify links, document consistency and dependency setup before publication.
+- Confirm revocation or rotation of the original API credential and confidentiality of screenshot test data; obtain permission before public sharing.
+- Retain the seven unresolved moderate dependency findings as an open tooling risk. See [Dependency Security Review](Dependency-Security-Review.md).
+- If authorized, retest open findings and execute the refactored browser/API scenarios before claiming runtime results.
+- Reconcile performance evidence if original raw exports become available.
 
 ## Evidence and residual risk
 
 The refactored Playwright suite implements 31 scenarios (17 UI and 14 API). Local discovery listed 65 instances in eight spec files across Chromium, Firefox, WebKit and the API project. The available original execution report records six successful security test instances (two scenarios across three browsers), not execution of the refactored suite.
 
-The original results describe the recorded test conditions, not current product behavior or a release approval. The quota evidence establishes a displayed countdown mismatch, not elapsed reset duration. Incomplete memory recall is not proof of data loss. A raw 401 and server version disclosure are assessment findings, not proof of exploitable defects. D-007 is an optimization recommendation; INFO-001 is an observation. The JMeter report records 600 samples while the saved plan configures 300 sampler invocations; the raw JTL is unavailable. Raw Lighthouse exports are unavailable. RTM links are proposed mappings and require review against the exact requirement wording.
+The original results describe the recorded test conditions, not current product behavior or a release approval. The quota evidence establishes a displayed countdown mismatch, not elapsed reset duration. Incomplete memory recall is not proof of data loss. A raw 401 and server version disclosure are assessment findings, not proof of exploitable defects. D-007 is an optimization recommendation; INFO-001 is an observation. The JMeter report records 600 samples while the saved plan configures 300 sampler invocations; the raw JTL is unavailable. Raw Lighthouse exports are unavailable. RTM links were reviewed and targeted corrections applied; mapping coverage is not proof of full requirement verification.
 
 ## Closure decision
 
-The recorded assessment can be summarized for the portfolio. Final repository acceptance and publication remain pending the quality audit. No product release decision is made.
+The recorded assessment can be summarized for the portfolio. The initial repository push and portfolio review are complete. Public-sharing clearance, dependency remediation and current product verification remain open. No product release decision is made.
 
 [Summary report](Test-Summary-Report.md) · [Risk assessment](../01-planning/Risk-Assessment.md)
