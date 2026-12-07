@@ -1,0 +1,56 @@
+{
+  "auth": {
+    "invalidEmail": "testuser@invalid",
+    "name": "Automated Tester",
+    "malformedEmail": "invalid-email-format-string",
+    "overflowEmail": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@testdomain.com"
+  },
+  "contact": {
+    "invalidEmail": "invalid_email_format_without_domain",
+    "scriptLikeText": "<script>alert(\"XSS\")</script>",
+    "overflowUnit": "QA_OVERFLOW_TEST_",
+    "repeatCount": 200
+  },
+  "routes": [
+    "/",
+    "/home",
+    "/story",
+    "/constitution",
+    "/api-platform",
+    "/download",
+    "/pricing",
+    "/faq",
+    "/contact"
+  ],
+  "seoRoutes": [
+    "/",
+    "/story",
+    "/constitution",
+    "/pricing",
+    "/faq",
+    "/contact"
+  ],
+  "pricing": {
+    "monthly": 15,
+    "annualMonthly": 12,
+    "annualTotal": 144,
+    "discountPercent": 20
+  },
+  "api": {
+    "endpoint": "https://thaura.ai/v1/chat/completions",
+    "payload": {
+      "model": "thaura",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hi"
+        }
+      ]
+    },
+    "invalidKey": "fake_key_999999",
+    "malformedHeader": "JustSomeRandomTextNoBearer",
+    "tokenCap": 32000,
+    "temperatureOutOfRange": 5.5,
+    "concurrentRequests": 15
+  }
+}

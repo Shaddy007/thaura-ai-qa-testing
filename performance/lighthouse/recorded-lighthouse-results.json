@@ -1,0 +1,39 @@
+{
+  "basis": "Recorded assessment and screenshot scores; raw Lighthouse exports unavailable.",
+  "scopeId": "SCP-012",
+  "checkId": "TC-040",
+  "findingId": "D-006",
+  "desktop": {
+    "performanceScore": 64,
+    "accessibilityScore": 100,
+    "bestPracticesScore": 100,
+    "seoScore": 100,
+    "lcpSeconds": 2.4,
+    "tbtMilliseconds": 120,
+    "cls": 0.0,
+    "fcpSeconds": null,
+    "screenshot": "evidence/defects/D-006-02.jpeg"
+  },
+  "mobile": {
+    "performanceScore": 45,
+    "accessibilityScore": 100,
+    "bestPracticesScore": 100,
+    "seoScore": 100,
+    "lcpSeconds": 4.6,
+    "tbtMilliseconds": 640,
+    "cls": 0.0,
+    "fcpSeconds": 2.8,
+    "screenshot": "evidence/defects/D-006-01.jpeg"
+  },
+  "assessmentTargets": {
+    "performanceScoreMinimum": 70,
+    "lcpSecondsBelow": 2.5,
+    "tbtMillisecondsBelow": 200
+  },
+  "assessmentResult": "Failed",
+  "limitations": [
+    "Targets are assessment criteria, not independently verified contractual SLAs.",
+    "Individual route-level audit exports and profiles are not available.",
+    "Hydration cost is a hypothesis, not an established root cause."
+  ]
+}

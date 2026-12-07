@@ -1,0 +1,29 @@
+{
+  "basis": "Recorded assessment execution summary; not raw JMeter output",
+  "scopeId": "SCP-013",
+  "checkId": "TC-041",
+  "routes": [
+    "/",
+    "/pricing",
+    "/constitution"
+  ],
+  "reported": {
+    "threads": 20,
+    "rampUpSeconds": 10,
+    "samples": 600,
+    "errorRatePercent": 0.0,
+    "averageResponseMs": 278,
+    "throughputPerSecond": 9.6,
+    "status": "Passed"
+  },
+  "savedPlan": {
+    "jmeterVersion": "5.6.3",
+    "loops": 5,
+    "httpSamplers": 3,
+    "configuredSamplerInvocations": 300
+  },
+  "limitations": [
+    "Raw JTL results unavailable; sample count discrepancy unresolved.",
+    "No new test execution."
+  ]
+}

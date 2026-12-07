@@ -1,0 +1,265 @@
+{
+  "endpoint": "https://thaura.ai/v1/chat/completions",
+  "method": "POST",
+  "defaultPayload": {
+    "model": "thaura",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "API-001",
+      "category": "Parameter Validation",
+      "scenario": "Missing required messages parameter",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura"
+      },
+      "expected": "HTTP 400",
+      "statusCode": 400
+    },
+    {
+      "id": "API-002",
+      "category": "Parameter Validation",
+      "scenario": "Invalid stream data type",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "stream": "true"
+      },
+      "expected": "HTTP 400",
+      "statusCode": 400
+    },
+    {
+      "id": "API-003",
+      "category": "Boundary Validation",
+      "scenario": "Temperature outside supported range",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "temperature": 5.5
+      },
+      "expected": "HTTP 400",
+      "statusCode": 400
+    },
+    {
+      "id": "API-004",
+      "category": "Boundary Validation",
+      "scenario": "Completion token limit exceeded",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "max_completion_tokens": 32001
+      },
+      "expected": "HTTP 400",
+      "statusCode": 400,
+      "relatedCheck": "TC-026"
+    },
+    {
+      "id": "API-005",
+      "category": "Token Management",
+      "scenario": "Completion token parameter precedence",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "max_tokens": 5,
+        "max_completion_tokens": 15
+      },
+      "expected": "HTTP 200; completion_tokens <= 15",
+      "statusCode": 200,
+      "relatedCheck": "TC-027",
+      "assertion": "precedence"
+    },
+    {
+      "id": "API-006",
+      "category": "Parameter Compatibility",
+      "scenario": "Accepted but ignored user parameter",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "user": "test-user-id-123"
+      },
+      "expected": "Response status is not HTTP 400",
+      "assertion": "not400"
+    },
+    {
+      "id": "API-007",
+      "category": "Parameter Compatibility",
+      "scenario": "Unsupported function_call parameter",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "function_call": "auto"
+      },
+      "expected": "HTTP 400",
+      "statusCode": 400
+    },
+    {
+      "id": "API-008",
+      "category": "Authentication",
+      "scenario": "Missing API key",
+      "auth": null,
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      },
+      "expected": "HTTP 401",
+      "statusCode": 401,
+      "relatedCheck": "TC-021"
+    },
+    {
+      "id": "API-009",
+      "category": "Authentication",
+      "scenario": "Malformed Authorization header",
+      "auth": "JustSomeRandomTextNoBearer",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      },
+      "expected": "HTTP 401",
+      "statusCode": 401
+    },
+    {
+      "id": "API-010",
+      "category": "Authentication",
+      "scenario": "Invalid API key",
+      "auth": "Bearer fake_key_999999",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      },
+      "expected": "HTTP 401",
+      "statusCode": 401,
+      "relatedCheck": "TC-022"
+    },
+    {
+      "id": "API-011",
+      "category": "Billing",
+      "scenario": "Zero-balance API key",
+      "auth": "Bearer {{zero_balance_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      },
+      "expected": "HTTP 402",
+      "statusCode": 402,
+      "relatedCheck": "TC-023"
+    },
+    {
+      "id": "API-012",
+      "category": "Concurrency",
+      "scenario": "Concurrent request limit",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      },
+      "requestCount": 15,
+      "expected": "At least one response returns HTTP 429",
+      "relatedCheck": "TC-025",
+      "concurrency": true
+    },
+    {
+      "id": "API-013",
+      "category": "Response Validation",
+      "scenario": "Non-streaming response and token accounting",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      },
+      "expected": "HTTP 200; response fields and token math",
+      "statusCode": 200,
+      "assertion": "schema"
+    },
+    {
+      "id": "API-014",
+      "category": "Response Validation",
+      "scenario": "Streaming SSE response",
+      "auth": "Bearer {{api_key}}",
+      "body": {
+        "model": "thaura",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "stream": true
+      },
+      "expected": "HTTP 200; data chunks and [DONE] marker",
+      "statusCode": 200,
+      "assertion": "stream"
+    }
+  ]
+}

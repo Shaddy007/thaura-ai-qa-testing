@@ -1,0 +1,23 @@
+{
+  "name": "thaura-ai-qa-testing",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build:test-workbooks": "node scripts/build-test-workbooks.cjs",
+    "build:api": "node scripts/build-api-testing.cjs",
+    "test:list": "playwright test --config=playwright.config.cjs --list",
+    "test:list:ui": "playwright test --config=playwright.config.cjs --list --project=chromium",
+    "test:list:api": "playwright test --config=playwright.config.cjs --list --project=api"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "exceljs": "^3.4.0"
+  }
+}

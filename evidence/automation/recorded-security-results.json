@@ -1,0 +1,62 @@
+{
+  "description": "Selected fields extracted from the existing Playwright HTML report. This is not an execution of the refactored suite.",
+  "startedAtUtc": "2026-09-15T18:32:44.118000+00:00",
+  "durationMs": 12748.999,
+  "stats": {
+    "total": 6,
+    "expected": 6,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "projects": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "tests": [
+    {
+      "title": "1. Verify HTTP to HTTPS Redirection",
+      "project": "chromium",
+      "outcome": "expected",
+      "durationMs": 2238,
+      "startedAtUtc": "2026-09-15T18:32:45.890Z"
+    },
+    {
+      "title": "2. Audit Baseline Security Response Headers",
+      "project": "chromium",
+      "outcome": "expected",
+      "durationMs": 1183,
+      "startedAtUtc": "2026-09-15T18:32:45.894Z"
+    },
+    {
+      "title": "1. Verify HTTP to HTTPS Redirection",
+      "project": "firefox",
+      "outcome": "expected",
+      "durationMs": 6165,
+      "startedAtUtc": "2026-09-15T18:32:45.898Z"
+    },
+    {
+      "title": "2. Audit Baseline Security Response Headers",
+      "project": "firefox",
+      "outcome": "expected",
+      "durationMs": 1170,
+      "startedAtUtc": "2026-09-15T18:32:45.894Z"
+    },
+    {
+      "title": "1. Verify HTTP to HTTPS Redirection",
+      "project": "webkit",
+      "outcome": "expected",
+      "durationMs": 3889,
+      "startedAtUtc": "2026-09-15T18:32:45.902Z"
+    },
+    {
+      "title": "2. Audit Baseline Security Response Headers",
+      "project": "webkit",
+      "outcome": "expected",
+      "durationMs": 1162,
+      "startedAtUtc": "2026-09-15T18:32:45.906Z"
+    }
+  ]
+}

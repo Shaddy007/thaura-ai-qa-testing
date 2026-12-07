@@ -1,0 +1,766 @@
+{
+  "modules": [
+    {
+      "scopeId": "SCP-001",
+      "module": "Authentication & Session",
+      "objective": "Account creation, login, cookie security, and logout token invalidation.",
+      "recordedStatus": "Passed",
+      "actualResult": "Tested sign-up and login with a new Free-tier account. Session cookies come with HttpOnly, Secure, and SameSite set correctly. Logout does invalidate the token in the same browser context — see INFO-001 for a nuance across contexts."
+    },
+    {
+      "scopeId": "SCP-002",
+      "module": "Free-Tier Quota Enforcement",
+      "objective": "Free-tier rate-limiting rules (message limits and reset windows).",
+      "recordedStatus": "Passed (with defect)",
+      "actualResult": "Messages #1 through #5 go through fine, and #6 gets blocked with an \"Out of messages\" modal as expected. Tried bypassing it via multiple tabs and the API directly — server-side sync catches both. The reset window itself doesn't match what's documented, though; see D-001."
+    },
+    {
+      "scopeId": "SCP-003",
+      "module": "Quota Window Verification",
+      "objective": "Compliance with documented 2-hour reset timeframe.",
+      "recordedStatus": "Defect Logged",
+      "actualResult": "D-001 — the app enforces a 5-hour window when the docs say it should be 2 hours."
+    },
+    {
+      "scopeId": "SCP-004",
+      "module": "File Upload Pipeline",
+      "objective": "Semantic parsing accuracy (PDF, spreadsheet, image) and edge-case error handling.",
+      "recordedStatus": "Passed",
+      "actualResult": "Text/data extraction was accurate for PDF, spreadsheet, and image uploads — checked against known content rather than just confirming a response came back. Password-protected, empty, corrupted, and oversized files all show clean UI error banners. Didn't see any data leaking across sessions."
+    },
+    {
+      "scopeId": "SCP-005",
+      "module": "Memory & Incognito Isolation",
+      "objective": "Cross-session memory persistence vs. ephemeral privacy modes.",
+      "recordedStatus": "Passed (with defect)",
+      "actualResult": "Normal-mode chats do carry memory facts into new threads, but recall breaks down with multiple facts at once — see D-003. Incognito showed no persistence or leakage as far as could be checked client-side, though full server-side deletion isn't something you can confirm without backend access."
+    },
+    {
+      "scopeId": "SCP-006",
+      "module": "Developer API Contract (/v1/chat/completions)",
+      "objective": "Auth security, billing gates, parameter rules, and error schemas.",
+      "recordedStatus": "Passed",
+      "actualResult": "Missing or invalid keys return 401 as expected. Zero-balance keys return 402 Payment Required (insufficient_balance, $0.10 minimum). Rate limiting kicks in at 60 req/min and 8 concurrent, returning 429 as documented. Confirmed the max_completion_tokens cap (32000) and that it takes precedence over max_tokens. Kept all test calls minimal since this was hitting real billing."
+    },
+    {
+      "scopeId": "SCP-007",
+      "module": "Automated Negative & Boundary Testing",
+      "objective": "Form inputs, overflows, special characters, and browser engine stability.",
+      "recordedStatus": "Passed",
+      "actualResult": "Ran the automated Playwright suite across Chromium, Firefox, and WebKit — blank submissions, bad email/password formats, max-length overflow, and invalid file types all handled with no unhandled errors."
+    },
+    {
+      "scopeId": "SCP-008",
+      "module": "Functional Integrity & Link Crawl",
+      "objective": "Every internal/external link resolves correctly; no 404s, broken redirects, or mixed-content HTTP links on an HTTPS site.",
+      "recordedStatus": "Passed",
+      "actualResult": "Crawled all 9 public routes (/, /story, /constitution, /pricing, /faq, /contact, /download, /api-platform, /careers) with Playwright — 9/9 came back 200 OK across Chromium, Firefox, and WebKit."
+    },
+    {
+      "scopeId": "SCP-009",
+      "module": "Contact Form Validation",
+      "objective": "Required-field enforcement, email/length validation, correct success/error codes, and confirmation the data is actually received.",
+      "recordedStatus": "Passed",
+      "actualResult": "All 9 automated boundary checks passed. Blank submissions get blocked, the HTML5 email regex rejects malformed addresses correctly, and a 3,400+ character overflow string was handled fine — no crash, no unsanitized output reflected back (also see Module 5 - Security)."
+    },
+    {
+      "scopeId": "SCP-010",
+      "module": "Pricing Math & Cross-Page Data Consistency",
+      "objective": "Monthly/Annual toggle calculates correctly; pricing figures match across every page that references them (Pricing, FAQ, etc.).",
+      "recordedStatus": "Passed",
+      "actualResult": "Monthly is $15/month, Annual is $12/month billed at $144/year (\"Save 20%\") — checked the math and it's an exact 20% discount, consistent across /pricing and /faq."
+    },
+    {
+      "scopeId": "SCP-011",
+      "module": "Meta Tags, Canonicals & OG/Twitter Cards",
+      "objective": "Canonical URLs, title tags, meta descriptions, and Open Graph/Twitter card data are correct and non-duplicated (checked via view-source).",
+      "recordedStatus": "Passed",
+      "actualResult": "All 6 public routes (/, /story, /constitution, /pricing, /faq, /contact) return 200 OK with unique title tags, meta descriptions, canonical URLs, and OG tags — nothing duplicated."
+    },
+    {
+      "scopeId": "SCP-012",
+      "module": "Performance & Core Web Vitals (Lighthouse)",
+      "objective": "Lighthouse audits on key pages (Home, Pricing, API, FAQ); Performance, Best Practices, SEO scores plus Core Web Vitals.",
+      "recordedStatus": "Passed (with defect)",
+      "actualResult": "Desktop scores well: Performance 64/100, Accessibility/Best Practices/SEO all 100/100, LCP 2.4s, TBT 120ms, CLS 0.000. Mobile is a different story — Performance drops to 45/100, LCP 4.6s, TBT 640ms. Flagged as D-006, likely tied to React bundle hydration cost."
+    },
+    {
+      "scopeId": "SCP-013",
+      "module": "Load & Concurrency Benchmark (JMeter)",
+      "objective": "Load-test key pages (/, /pricing, /constitution) under concurrent traffic to check response time and stability.",
+      "recordedStatus": "Passed",
+      "actualResult": "Ran 20 concurrent threads with a 10s ramp-up, 600 samples total: 0.00% error rate across every route. Average response was 278ms, throughput 9.6/sec — held up fine under load, no failures."
+    },
+    {
+      "scopeId": "SCP-014",
+      "module": "Image/Video Optimization & Console/Network Health",
+      "objective": "Correct formats (WebP/AVIF), compression, lazy-loading for below-the-fold assets; no console errors or failed 4xx/5xx network requests.",
+      "recordedStatus": "Passed (with defect)",
+      "actualResult": "No unhandled console errors or failed network requests anywhere. Found one optimization gap though — the main social share image (og-home.png) is a raster PNG instead of a modern format, logged as D-007."
+    },
+    {
+      "scopeId": "SCP-015",
+      "module": "Security Headers & Transport",
+      "objective": "HTTPS enforced site-wide, no mixed content; standard security headers present (CSP, X-Frame-Options, HSTS, X-Content-Type-Options).",
+      "recordedStatus": "Passed (with defect)",
+      "actualResult": "HTTP auto-upgrades to HTTPS via 301/308. HSTS is active (max-age=31536000; includeSubDomains). X-Frame-Options is DENY, X-Content-Type-Options is nosniff, Referrer-Policy is strict-origin-when-cross-origin. CSP is present, though script-src still allows 'unsafe-inline' — worth flagging as residual risk. Server header also leaks the nginx version (1.28.1), logged separately as D-005."
+    },
+    {
+      "scopeId": "SCP-016",
+      "module": "Input Handling & Sensitive-Data Exposure",
+      "objective": "Public input fields handle unusual/special-character input safely; no API keys, internal endpoints, or stack traces exposed anywhere client-side.",
+      "recordedStatus": "Passed",
+      "actualResult": "Playwright security suite passed 6/6 — unicode/RTL text and script-like input didn't trigger server errors or get reflected back anywhere. No secrets or stack traces turned up in page source, console, or network responses. Cookies are set with Secure, HttpOnly, and SameSite=Lax."
+    },
+    {
+      "scopeId": "SCP-017",
+      "module": "Gateway / Routing Edge Cases",
+      "objective": "Unauthenticated access to protected/API routes behaves gracefully (redirect or friendly error, not a raw gateway error).",
+      "recordedStatus": "Defect Logged",
+      "actualResult": "D-004 — going to /api directly as a logged-out visitor returns a raw 401 error instead of redirecting to /api-platform."
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-001",
+      "scopeId": "SCP-001",
+      "scenario": "Register a new account",
+      "input": "New Free-tier account",
+      "expected": "Account registration succeeds.",
+      "actual": "A new Free-tier account was registered.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-002",
+      "scopeId": "SCP-001",
+      "scenario": "Log in with a registered account",
+      "input": "Registered Free-tier account",
+      "expected": "Authentication succeeds.",
+      "actual": "Login completed successfully.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-003",
+      "scopeId": "SCP-001",
+      "scenario": "Verify session cookie attributes",
+      "input": "Authenticated browser session",
+      "expected": "Session cookies use HttpOnly, Secure and SameSite.",
+      "actual": "All three cookie attributes were present.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-004",
+      "scopeId": "SCP-001",
+      "scenario": "Verify logout in the same browser context",
+      "input": "Authenticated browser session",
+      "expected": "Logout invalidates the current session token.",
+      "actual": "The token was invalidated in the same context.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-005",
+      "scopeId": "SCP-001",
+      "scenario": "Validate malformed email before registration proceeds",
+      "input": "testuser@invalid",
+      "expected": "Invalid email is rejected on the email screen.",
+      "actual": "Registration advanced to the Name screen before displaying an invalid email error.",
+      "status": "Failed",
+      "finding": "D-002"
+    },
+    {
+      "id": "TC-006",
+      "scopeId": "SCP-002",
+      "scenario": "Verify permitted message allowance",
+      "input": "Messages 1 through 5",
+      "expected": "The first five messages are accepted.",
+      "actual": "Messages 1 through 5 were accepted.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-007",
+      "scopeId": "SCP-002",
+      "scenario": "Verify quota exhaustion",
+      "input": "Sixth message",
+      "expected": "The sixth message is blocked.",
+      "actual": "The sixth message was blocked with an out-of-messages modal.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-008",
+      "scopeId": "SCP-002",
+      "scenario": "Verify quota enforcement across tabs",
+      "input": "Multiple browser tabs",
+      "expected": "Opening another tab does not bypass the quota.",
+      "actual": "Server-side quota synchronization prevented bypass.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-009",
+      "scopeId": "SCP-002",
+      "scenario": "Verify quota enforcement through API",
+      "input": "Direct API request after quota exhaustion",
+      "expected": "Direct API access does not bypass the quota.",
+      "actual": "The recorded API bypass attempt was prevented.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-010",
+      "scopeId": "SCP-003",
+      "scenario": "Verify documented quota reset countdown",
+      "input": "Exhausted Free-tier message allowance",
+      "expected": "The displayed reset window matches the reported two-hour policy.",
+      "actual": "The quota modal displayed an approximately five-hour reset window.",
+      "status": "Failed",
+      "finding": "D-001"
+    },
+    {
+      "id": "TC-011",
+      "scopeId": "SCP-004",
+      "scenario": "Verify PDF content extraction",
+      "input": "PDF containing known content",
+      "expected": "PDF content is extracted accurately.",
+      "actual": "Accurate content extraction was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-012",
+      "scopeId": "SCP-004",
+      "scenario": "Verify spreadsheet data extraction",
+      "input": "Spreadsheet containing known data",
+      "expected": "Spreadsheet data is extracted accurately.",
+      "actual": "Accurate data extraction was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-013",
+      "scopeId": "SCP-004",
+      "scenario": "Verify image content extraction",
+      "input": "Image containing known content",
+      "expected": "Image content is interpreted accurately.",
+      "actual": "Accurate extraction was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-014",
+      "scopeId": "SCP-004",
+      "scenario": "Handle password-protected files",
+      "input": "Password-protected file",
+      "expected": "The unsupported file is handled with a clear error.",
+      "actual": "A clean UI error banner was displayed.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-015",
+      "scopeId": "SCP-004",
+      "scenario": "Handle empty files",
+      "input": "Empty file",
+      "expected": "The empty file is handled with a clear error.",
+      "actual": "A clean UI error banner was displayed.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-016",
+      "scopeId": "SCP-004",
+      "scenario": "Handle corrupted files",
+      "input": "Corrupted file",
+      "expected": "The corrupted file is handled with a clear error.",
+      "actual": "A clean UI error banner was displayed.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-017",
+      "scopeId": "SCP-004",
+      "scenario": "Handle oversized files",
+      "input": "Oversized file",
+      "expected": "The oversized file is handled with a clear error.",
+      "actual": "A clean UI error banner was displayed.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-018",
+      "scopeId": "SCP-005",
+      "scenario": "Verify cross-chat memory retrieval",
+      "input": "Previously remembered information",
+      "expected": "Remembered information can be retrieved in a new chat.",
+      "actual": "Memory information carried into a new chat.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-019",
+      "scopeId": "SCP-005",
+      "scenario": "Verify retrieval of multiple remembered facts",
+      "input": "Favorite color and numeric testing ID",
+      "expected": "Both remembered facts are retrieved.",
+      "actual": "Only the favorite color was retrieved; the numeric ID was unavailable.",
+      "status": "Failed",
+      "finding": "D-003"
+    },
+    {
+      "id": "TC-020",
+      "scopeId": "SCP-005",
+      "scenario": "Verify Incognito isolation",
+      "input": "Normal and Incognito conversations",
+      "expected": "No observable memory persistence or leakage occurs in Incognito.",
+      "actual": "No persistence or leakage was observed during client-side checks.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-021",
+      "scopeId": "SCP-006",
+      "scenario": "Handle missing API authentication",
+      "input": "Request without API key",
+      "expected": "HTTP 401 is returned.",
+      "actual": "HTTP 401 was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-022",
+      "scopeId": "SCP-006",
+      "scenario": "Handle invalid API authentication",
+      "input": "Invalid API key",
+      "expected": "HTTP 401 is returned.",
+      "actual": "HTTP 401 was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-023",
+      "scopeId": "SCP-006",
+      "scenario": "Enforce API billing gate",
+      "input": "Zero-balance API key",
+      "expected": "HTTP 402 with insufficient_balance is returned.",
+      "actual": "HTTP 402 and insufficient_balance were reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-024",
+      "scopeId": "SCP-006",
+      "scenario": "Enforce API request rate limit",
+      "input": "Reported limit: 60 requests per minute",
+      "expected": "Requests exceeding the rate limit receive HTTP 429.",
+      "actual": "HTTP 429 rate limiting was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-025",
+      "scopeId": "SCP-006",
+      "scenario": "Enforce API concurrency limit",
+      "input": "Reported limit: 8 concurrent requests",
+      "expected": "Requests exceeding the concurrency limit receive HTTP 429.",
+      "actual": "HTTP 429 concurrency limiting was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-026",
+      "scopeId": "SCP-006",
+      "scenario": "Enforce completion token limit",
+      "input": "max_completion_tokens; limit 32000",
+      "expected": "The completion token cap is enforced.",
+      "actual": "The 32000-token cap was confirmed in the test record.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-027",
+      "scopeId": "SCP-006",
+      "scenario": "Verify token parameter precedence",
+      "input": "max_tokens and max_completion_tokens",
+      "expected": "max_completion_tokens takes precedence.",
+      "actual": "The expected parameter precedence was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-028",
+      "scopeId": "SCP-007",
+      "scenario": "Handle blank submissions",
+      "input": "Blank form input",
+      "expected": "Blank input does not cause unhandled errors.",
+      "actual": "No unhandled error was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-029",
+      "scopeId": "SCP-007",
+      "scenario": "Handle malformed authentication input",
+      "input": "Invalid email and password formats",
+      "expected": "Malformed input does not cause unhandled errors.",
+      "actual": "No unhandled error was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-030",
+      "scopeId": "SCP-007",
+      "scenario": "Handle maximum-length overflow input",
+      "input": "Overlong form input",
+      "expected": "Overflow input does not cause unhandled errors.",
+      "actual": "No unhandled error was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-031",
+      "scopeId": "SCP-007",
+      "scenario": "Handle invalid file types",
+      "input": "Invalid file input",
+      "expected": "Invalid input does not cause unhandled errors.",
+      "actual": "No unhandled error was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-032",
+      "scopeId": "SCP-008",
+      "scenario": "Verify public route availability",
+      "input": "/; /story; /constitution; /pricing; /faq; /contact; /download; /api-platform; /careers",
+      "expected": "The tested public routes return HTTP 200.",
+      "actual": "All nine routes returned HTTP 200 across Chromium, Firefox and WebKit, according to the test record.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-033",
+      "scopeId": "SCP-009",
+      "scenario": "Enforce required contact fields",
+      "input": "Blank contact form",
+      "expected": "Blank submissions are blocked.",
+      "actual": "Blank submissions were blocked.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-034",
+      "scopeId": "SCP-009",
+      "scenario": "Validate contact email format",
+      "input": "Malformed email address",
+      "expected": "Invalid email is rejected.",
+      "actual": "HTML5 email validation rejected malformed addresses.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-035",
+      "scopeId": "SCP-009",
+      "scenario": "Handle contact message overflow",
+      "input": "Reported 3400+ character input",
+      "expected": "Long input does not cause a crash or unsafe reflection.",
+      "actual": "No crash or unsanitized reflection was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-036",
+      "scopeId": "SCP-010",
+      "scenario": "Verify monthly and annual pricing",
+      "input": "Monthly and annual subscription plans",
+      "expected": "Pricing and billing values are displayed consistently.",
+      "actual": "Monthly pricing was USD 15; annual pricing was USD 12/month billed at USD 144/year.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-037",
+      "scopeId": "SCP-010",
+      "scenario": "Verify annual discount calculation",
+      "input": "USD 15 monthly; USD 12 annual monthly equivalent",
+      "expected": "The advertised annual discount is mathematically correct.",
+      "actual": "The calculated discount matched the advertised 20%.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-038",
+      "scopeId": "SCP-010",
+      "scenario": "Verify pricing across public pages",
+      "input": "/pricing and /faq",
+      "expected": "Subscription pricing agrees across both pages.",
+      "actual": "Pricing information was consistent.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-039",
+      "scopeId": "SCP-011",
+      "scenario": "Verify public page SEO metadata",
+      "input": "/; /story; /constitution; /pricing; /faq; /contact",
+      "expected": "Tested pages contain appropriate and non-duplicated metadata.",
+      "actual": "Unique titles, descriptions, canonical URLs and OG tags were reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-040",
+      "scopeId": "SCP-012",
+      "scenario": "Verify mobile performance assessment targets",
+      "input": "Mobile Lighthouse audit",
+      "expected": "Assessment targets: performance 70+, LCP below 2.5s and TBT below 200ms.",
+      "actual": "Performance 45/100; LCP 4.6s; TBT 640ms; FCP 2.8s.",
+      "status": "Failed",
+      "finding": "D-006"
+    },
+    {
+      "id": "TC-041",
+      "scopeId": "SCP-013",
+      "scenario": "Verify stability under recorded concurrent load",
+      "input": "20 threads; 10-second ramp-up; three public routes",
+      "expected": "No request failures occur during the recorded load test.",
+      "actual": "Reported results: 600 samples, 0.00% errors, 278ms average response and 9.6 requests/second.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-042",
+      "scopeId": "SCP-014",
+      "scenario": "Verify console and network health",
+      "input": "Browser console and network monitoring",
+      "expected": "No unhandled console errors or failed requests are observed.",
+      "actual": "No unhandled console errors or failed network requests were reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-043",
+      "scopeId": "SCP-015",
+      "scenario": "Verify HTTP to HTTPS redirection",
+      "input": "HTTP navigation",
+      "expected": "HTTP traffic redirects to HTTPS.",
+      "actual": "HTTP 301/308 redirection was reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-044",
+      "scopeId": "SCP-015",
+      "scenario": "Verify baseline security headers",
+      "input": "HTTP response headers",
+      "expected": "Baseline security headers are present.",
+      "actual": "HSTS, CSP, X-Frame-Options, X-Content-Type-Options and Referrer-Policy were present.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-045",
+      "scopeId": "SCP-015",
+      "scenario": "Verify server version disclosure assessment",
+      "input": "Server response header",
+      "expected": "The server version is omitted under the assessment criterion.",
+      "actual": "The response disclosed nginx/1.28.1.",
+      "status": "Failed",
+      "finding": "D-005"
+    },
+    {
+      "id": "TC-046",
+      "scopeId": "SCP-016",
+      "scenario": "Handle unusual and script-like input",
+      "input": "Unicode, RTL and script-like input",
+      "expected": "Input does not cause server errors or unsafe reflection.",
+      "actual": "No server errors or reflected input were reported.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-047",
+      "scopeId": "SCP-016",
+      "scenario": "Inspect client-side sensitive information exposure",
+      "input": "Page source, console and network responses",
+      "expected": "No sensitive keys or stack traces are observed.",
+      "actual": "No secrets or stack traces were reported in the inspected application surfaces.",
+      "status": "Passed",
+      "finding": ""
+    },
+    {
+      "id": "TC-048",
+      "scopeId": "SCP-017",
+      "scenario": "Verify browser-facing protected route behavior",
+      "input": "Unauthenticated navigation to /api",
+      "expected": "Under the recorded assessment criterion, a friendly page or redirect is displayed.",
+      "actual": "The browser received a raw HTTP 401 Unauthorized response.",
+      "status": "Failed",
+      "finding": "D-004"
+    }
+  ],
+  "findings": [
+    {
+      "id": "D-001",
+      "title": "Quota reset countdown differs from documented window",
+      "originalTitle": "Free-tier quota reset window enforces 5 hours instead of documented 2 hours",
+      "severity": "Medium",
+      "priority": "P1",
+      "component": "Quota / Rate Limiter",
+      "steps": "1. Log in with a Free Tier account.\n2. Send 5 messages back to back.\n3. Try to send a 6th message.\n4. Check the reset countdown shown in the block modal.",
+      "expectedResult": "Per the docs, the 6th message should get blocked and the user should see a 2-hour reset timer.",
+      "actualResult": "The 6th message does get blocked, but the modal says \"5 messages every 5 hours\" and shows a ~5-hour countdown instead.",
+      "evidence": "UI Modal: \"Free limit reached. Resets in 5 hours.\"",
+      "defectStatus": "Open",
+      "category": "Functional",
+      "result": "Failed",
+      "testCases": [
+        "TC-010"
+      ],
+      "screenshots": [
+        "evidence/defects/D-001-01.jpeg"
+      ]
+    },
+    {
+      "id": "D-002",
+      "title": "Delayed email validation surfaces \"Invalid email format\" error on the subsequent Name screen",
+      "originalTitle": "Delayed email validation surfaces \"Invalid email format\" error on the subsequent Name screen",
+      "severity": "Medium",
+      "priority": "P2",
+      "component": "Authentication / Registration UI",
+      "steps": "1. Go to the login/sign-up screen.\n2. Enter an email with a bad domain (e.g. testuser@invalid).\n3. Click Continue — it shouldn't let you through, but it advances to the Name screen anyway.\n4. Enter a name and click Continue again.",
+      "expectedResult": "Email format should be validated on the first screen, before the user is ever allowed to reach the Name screen.",
+      "actualResult": "Instead it lets the user through, then throws an \"Invalid email format\" error on the Name screen — out of context, and confusing since there's no email field there.",
+      "evidence": "Screen recording / screenshot of Name-screen validation error.",
+      "defectStatus": "Open",
+      "category": "Functional / Usability",
+      "result": "Failed",
+      "testCases": [
+        "TC-005"
+      ],
+      "screenshots": [
+        "evidence/defects/D-002-01.jpeg",
+        "evidence/defects/D-002-02.jpeg"
+      ]
+    },
+    {
+      "id": "D-003",
+      "title": "Incomplete cross-chat memory retrieval",
+      "originalTitle": "Incomplete cross-chat memory retrieval (partial data loss)",
+      "severity": "Medium",
+      "priority": "P2",
+      "component": "Memory Persistence",
+      "steps": "1. Start a normal (non-Incognito) chat and ask the AI to remember two separate facts — say, a favorite color and a numeric ID.\n2. Confirm it acknowledges saving both.\n3. Open a brand-new, unrelated chat.\n4. Ask it to recall both facts.",
+      "expectedResult": "The global memory system should pull back everything it was told to remember, not just part of it.",
+      "actualResult": "Only the color comes back. The numeric ID doesn't — the AI says it has no record of it at all.",
+      "evidence": "Chat transcript showing partial recall.",
+      "defectStatus": "Open",
+      "category": "Functional",
+      "result": "Failed",
+      "testCases": [
+        "TC-019"
+      ],
+      "screenshots": [
+        "evidence/defects/D-003-01.jpeg",
+        "evidence/defects/D-003-02.jpeg"
+      ]
+    },
+    {
+      "id": "INFO-001",
+      "title": "Logout action is localized to the browser session (does not invalidate other-mode sessions)",
+      "originalTitle": "Logout action is localized to the browser session (does not invalidate other-mode sessions)",
+      "severity": "Info",
+      "priority": "P4",
+      "component": "Authentication / Session Security",
+      "steps": "1. Log in from a normal browser window.\n2. Open an Incognito/Private window and log in with the same account.\n3. Log out from the normal window.\n4. Check whether the Incognito session is still logged in.",
+      "expectedResult": "N/A — this is more of an observation than a confirmed bug. Flagging it so the team can decide if it matches their intended security posture.",
+      "actualResult": "Logging out in the normal window doesn't touch the session in the Incognito window — it stays logged in.",
+      "evidence": "Session state comparison across both windows.",
+      "defectStatus": "Observation",
+      "category": "Observation",
+      "result": "Observation",
+      "testCases": [],
+      "screenshots": []
+    },
+    {
+      "id": "D-004",
+      "title": "Direct navigation to /api returns raw 401 Unauthorized instead of redirecting",
+      "originalTitle": "Direct navigation to /api returns raw 401 Unauthorized instead of redirecting",
+      "severity": "Low",
+      "priority": "P3",
+      "component": "Gateway / Routing",
+      "steps": "1. As a logged-out visitor, type https://thaura.ai/api directly into the address bar.",
+      "expectedResult": "Logged-out visitors should get redirected to https://thaura.ai/api-platform, or at least see a friendly landing page instead of a raw error.",
+      "actualResult": "Instead you just get a raw HTTP 401 Unauthorized error — no redirect, no friendly page.",
+      "evidence": "HTTP Status: 401 Unauthorized (screenshot of raw response).",
+      "defectStatus": "Open",
+      "category": "Routing / Usability",
+      "result": "Failed",
+      "testCases": [
+        "TC-048"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "D-005",
+      "title": "Web server version token exposed in HTTP response headers",
+      "originalTitle": "Web server version token exposed in HTTP response headers",
+      "severity": "Low",
+      "priority": "P3",
+      "component": "Infrastructure / Security Headers",
+      "steps": "1. Send a GET request to https://thaura.ai/.\n2. Check the response headers — DevTools Network tab or curl -I both work.",
+      "expectedResult": "The server header shouldn't leak the version number — either just \"server: nginx\" with no version, or drop the header entirely.",
+      "actualResult": "It's right there: server: nginx/1.28.1. That's enough for an attacker to go look up known CVEs for that exact version.",
+      "evidence": "Response Header: server: nginx/1.28.1.",
+      "defectStatus": "Open",
+      "category": "Security Hardening",
+      "result": "Failed",
+      "testCases": [
+        "TC-045"
+      ],
+      "screenshots": []
+    },
+    {
+      "id": "D-006",
+      "title": "Mobile Lighthouse Performance score degraded (45/100) vs. Desktop (64/100)",
+      "originalTitle": "Mobile Lighthouse Performance score degraded (45/100) vs. Desktop (64/100)",
+      "severity": "Medium",
+      "priority": "P2",
+      "component": "Frontend Performance",
+      "steps": "1. Open Chrome DevTools and switch to a mobile emulation profile.\n2. Go to https://thaura.ai/.\n3. Run a Lighthouse Performance audit on mobile.",
+      "expectedResult": "Mobile score should be reasonably close to desktop — target 70+, LCP under 2.5s, TBT under 200ms.",
+      "actualResult": "Mobile Performance came in at 45/100. LCP was 4.6s (vs. 2.4s on desktop), TBT was 640ms (vs. 120ms), FCP 2.8s.",
+      "evidence": "Lighthouse Mobile Audit export (FCP 2.8s, LCP 4.6s, TBT 640ms, CLS 0.000).",
+      "defectStatus": "Open",
+      "category": "Performance",
+      "result": "Failed",
+      "testCases": [
+        "TC-040"
+      ],
+      "screenshots": [
+        "evidence/defects/D-006-01.jpeg",
+        "evidence/defects/D-006-02.jpeg"
+      ]
+    },
+    {
+      "id": "D-007",
+      "title": "Main social share card image (og-home.png) uses a raster format instead of a modern optimized format",
+      "originalTitle": "Main social share card image (og-home.png) uses a raster format instead of a modern optimized format",
+      "severity": "Trivial",
+      "priority": "P4",
+      "component": "Assets / SEO",
+      "steps": "1. View page source on https://thaura.ai/.\n2. Find the og:image tag and check what asset it points to.",
+      "expectedResult": "OG preview images should ideally use a modern, optimized format like WebP, with a reasonably small file size.",
+      "actualResult": "It's a plain PNG — no modern optimized format in use.",
+      "evidence": "View-source excerpt showing og:image tag; asset file size/format.",
+      "defectStatus": "Open",
+      "category": "Optimization Recommendation",
+      "result": "Recommendation",
+      "testCases": [],
+      "screenshots": []
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "basis": "Console output extracted from the saved Playwright report; not a rerun.",
+  "executedInstances": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "1. Verify HTTP to HTTPS Redirection",
+      "browser": "chromium",
+      "status": "passed",
+      "startedAtUtc": "2026-09-15T18:32:45.890Z",
+      "stdout": "--- Testing Unencrypted HTTP Protocol Redirection ---\nInitial Request: http://thaura.ai/\nFinal Landed URL: https://thaura.ai/\n[PASS] Plaintext HTTP automatically upgraded to HTTPS.\n"
+    },
+    {
+      "scenario": "2. Audit Baseline Security Response Headers",
+      "browser": "chromium",
+      "status": "passed",
+      "startedAtUtc": "2026-09-15T18:32:45.894Z",
+      "stdout": "--- Auditing HTTP Security Response Headers ---\n--- Received Server Headers ---\nserver: nginx/1.28.1\nstrict-transport-security: max-age=31536000; includeSubDomains\ncontent-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src 'self' data: blob: thaura-file: https:; media-src 'self' blob: thaura-file:; connect-src 'self' https://backend.thaura.ai https: wss: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'\nx-frame-options: DENY\nx-content-type-options: nosniff\nreferrer-policy: strict-origin-when-cross-origin\n[PASS] Security header audit completed.\n"
+    },
+    {
+      "scenario": "1. Verify HTTP to HTTPS Redirection",
+      "browser": "firefox",
+      "status": "passed",
+      "startedAtUtc": "2026-09-15T18:32:45.898Z",
+      "stdout": "--- Testing Unencrypted HTTP Protocol Redirection ---\nInitial Request: http://thaura.ai/\nFinal Landed URL: https://thaura.ai/\n[PASS] Plaintext HTTP automatically upgraded to HTTPS.\n"
+    },
+    {
+      "scenario": "2. Audit Baseline Security Response Headers",
+      "browser": "firefox",
+      "status": "passed",
+      "startedAtUtc": "2026-09-15T18:32:45.894Z",
+      "stdout": "--- Auditing HTTP Security Response Headers ---\n--- Received Server Headers ---\nserver: nginx/1.28.1\nstrict-transport-security: max-age=31536000; includeSubDomains\ncontent-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src 'self' data: blob: thaura-file: https:; media-src 'self' blob: thaura-file:; connect-src 'self' https://backend.thaura.ai https: wss: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'\nx-frame-options: DENY\nx-content-type-options: nosniff\nreferrer-policy: strict-origin-when-cross-origin\n[PASS] Security header audit completed.\n"
+    },
+    {
+      "scenario": "1. Verify HTTP to HTTPS Redirection",
+      "browser": "webkit",
+      "status": "passed",
+      "startedAtUtc": "2026-09-15T18:32:45.902Z",
+      "stdout": "--- Testing Unencrypted HTTP Protocol Redirection ---\nInitial Request: http://thaura.ai/\nFinal Landed URL: https://thaura.ai/\n[PASS] Plaintext HTTP automatically upgraded to HTTPS.\n"
+    },
+    {
+      "scenario": "2. Audit Baseline Security Response Headers",
+      "browser": "webkit",
+      "status": "passed",
+      "startedAtUtc": "2026-09-15T18:32:45.906Z",
+      "stdout": "--- Auditing HTTP Security Response Headers ---\n--- Received Server Headers ---\nserver: nginx/1.28.1\nstrict-transport-security: max-age=31536000; includeSubDomains\ncontent-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src 'self' data: blob: thaura-file: https:; media-src 'self' blob: thaura-file:; connect-src 'self' https://backend.thaura.ai https: wss: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'\nx-frame-options: DENY\nx-content-type-options: nosniff\nreferrer-policy: strict-origin-when-cross-origin\n[PASS] Security header audit completed.\n"
+    }
+  ]
+}
